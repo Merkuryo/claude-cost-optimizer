@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt ruff
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Test --help
+        run: python optimize.py --help
+
+      - name: Test token count from stdin
+        run: echo "Hello world test prompt for token counting" | python optimize.py
+
+      - name: Test --analyze
+        run: echo "Explain Kubernetes networking in plain English" | python optimize.py --analyze
+
+      - name: Test --compress
+        run: |
+          echo "Please make sure to carefully explain in order to help me understand this concept" \
+            | python optimize.py --compress
+
+      - name: Test --template
+        run: echo "Review this Terraform code" | python optimize.py --template system-devops --analyze
+
+      - name: Test --compress --analyze combined
+        run: |
+          echo "I would like you to please make sure to explain in order to understand Kubernetes" \
+            | python optimize.py --compress --analyze
